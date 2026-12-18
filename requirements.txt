@@ -1,0 +1,19 @@
+# Install everything with:  pip install -r requirements.txt
+#
+# Not installable with pip (install separately):
+#   - eSpeak NG (used by phonemizer): https://github.com/espeak-ng/espeak-ng/releases
+#     The code expects it at C:/Program Files/eSpeak NG/libespeak-ng.dll
+#   - FFmpeg (used by pydub to read mp3 files)
+#   - main/private_vars.py with your AWS keys (not in the repo)
+
+# Text to phonemes
+phonemizer>=3.2,<4
+progressbar2>=4.0,<5
+
+# Text to speech (Amazon Polly)
+boto3>=1.26,<2
+
+# Audio playback
+playsound==1.2.2  # 1.3.0 breaks on Windows, so stay on 1.2.2
+pydub>=0.25.1,<1
+audioop-lts>=0.2; python_version >= "3.13"  # pydub needs this on Python 3.13+
