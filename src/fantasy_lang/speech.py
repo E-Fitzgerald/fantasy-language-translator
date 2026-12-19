@@ -1,10 +1,7 @@
 """Speaking the new language with Amazon Polly."""
-import os
-import time
 from contextlib import closing
 
 import boto3
-from playsound import playsound
 
 from . import config
 
@@ -41,20 +38,3 @@ def synthesize_word(word, voice="Emma", polly=None):
 def synthesize(transcription, voice="Emma"):
     polly = _polly()
     return b"".join(synthesize_word(word, voice, polly) for word in transcription.split())
-
-
-# Says a transcription out loud on this computer, word by word.
-def speak(transcription, voice="Emma"):
-    polly = _polly()
-    os.makedirs(config.AUDIO_DIR, exist_ok=True)
-    tmpfile = os.path.join(config.AUDIO_DIR, "output.mp3")
-
-    for word in transcription.split():
-        audio = synthesize_word(word, voice, polly)
-        if audio:
-            with open(tmpfile, "wb") as file:
-                file.write(audio)
-
-        playsound(tmpfile)
-
-    time.sleep(0.5)  # wait for the audio to finish playing before continuing

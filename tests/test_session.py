@@ -54,13 +54,14 @@ def test_broken_file_falls_back_to_a_new_mapping(tmp_data):
     assert set(s.mapping_v) == VOWELS
 
 
-def test_remix_switches(tmp_data):
+def test_freeze_as_original(tmp_data):
     s = new_session()
-    s.set_remix_vowels(False)
+    s.set_vowel_mode("original")
     assert s.mapping_v == {v: v for v in VOWELS}
-    s.set_remix_consonants(False)
+    s.set_consonant_mode("original")
     assert s.mapping == {p: p for p in CONSONANTS | VOWELS}
-    s.set_remix_vowels(True)
+    s.set_vowel_mode("remix")
+    s.remix_vowels()
     assert s.remix_v and set(s.mapping_v.values()) == VOWELS
 
 
@@ -95,13 +96,13 @@ def test_storage_paths_follow_the_session_language(tmp_data):
 
 def test_remix_all_follows_the_switches(tmp_data, monkeypatch):
     s = new_session()
-    s.set_remix_consonants(False)
+    s.set_consonant_mode("original")
     calls = []
     monkeypatch.setattr(s, "remix_vowels", lambda: calls.append("v"))
     assert s.remix_all() is True
     assert calls == ["v"]  # consonants are switched off, so only vowels remix
     assert s.mapping_c == {c: c for c in CONSONANTS}
-    s.set_remix_vowels(False)
+    s.set_vowel_mode("original")
     calls.clear()
     assert s.remix_all() is False and calls == []
     assert s.mapping == {p: p for p in CONSONANTS | VOWELS}
