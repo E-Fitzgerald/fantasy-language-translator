@@ -4,6 +4,10 @@ from phonemizer.separator import Separator
 from progressbar import ProgressBar
 import pickle
 import random
+import os
+
+# Resolve the cache folder from this file, so it works from any working directory.
+CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cacher", "data")
 
 EspeakWrapper.set_library('C:/Program Files/eSpeak NG/libespeak-ng.dll')
 
@@ -33,10 +37,10 @@ def generate_phonemes(sentence, printout=False, lang="en-us"):
 def generate_english_phonemes(sentence, printout=False, regen=False, name=None):
     if regen:
         phonemes = generate_phonemes(sentence, False, lang="en-us")
-        pickle.dump(phonemes, open("main/cacher/data/" + name + ".p", "wb"))
+        pickle.dump(phonemes, open(os.path.join(CACHE_DIR, name + ".p"), "wb"))
     else:
         print("Loading from cache...")
-        phonemes = pickle.load(open("main/cacher/data/" + name + ".p", "rb"))
+        phonemes = pickle.load(open(os.path.join(CACHE_DIR, name + ".p"), "rb"))
     wordSet = set(phonemes)
     if printout:
         print("English phonemes set:")
