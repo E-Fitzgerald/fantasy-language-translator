@@ -3,8 +3,11 @@
 A session walks through numbered mappings. Each number is loaded from
 data/mappings/<lang>/N.json when it was saved, otherwise a new random mapping
 is made for it. The vowel and consonant halves can be remixed on their own,
-and remixing each half can be switched off (the half then maps every sound to
-itself).
+and remixing each half can be switched off or frozen:
+
+  "remix"     the half can be remixed
+  "original"  frozen as the original sounds (every sound maps to itself)
+  "current"   frozen as it is now (remixes skip it)
 """
 from . import storage
 from .mapping import (apply_mapping, combine, generate_unique_consonant_vowel_mappings,
@@ -19,11 +22,20 @@ class MappingSession:
         self.lang = lang
         self.printout = printout  # print mappings as they're made, like the text menu does
         self.number = 0
-        self.remix_c = True
-        self.remix_v = True
+        self.mode_c = "remix"  # "remix", "original" or "current" (see the top of this file)
+        self.mode_v = "remix"
         self.mapping_c = {}
         self.mapping_v = {}
         self.load_error = None  # set when a saved file couldn't be read
+
+    # True while a half can be remixed (the text menu's C and V switches)
+    @property
+    def remix_c(self):
+        return self.mode_c == "remix"
+
+    @property
+    def remix_v(self):
+        return self.mode_v == "remix"
 
     @property
     def mapping(self):
@@ -92,7 +104,7 @@ class MappingSession:
         self.mapping_c = remix_mapping(self.mapping_c, printout=self.printout)
 
     def remix_all(self):
-        """Remixes every half whose remix switch is on. A half that's switched off stays as it is.
+        """Remixes every half that isn't frozen.
 
         returns: True if anything was remixed
         """
@@ -102,21 +114,30 @@ class MappingSession:
             self.remix_consonants()
         return self.remix_v or self.remix_c
 
+    def set_vowel_mode(self, mode):
+        """mode: "remix", "original" or "current". Only "original" changes the vowels."""
+        self.mode_v = _check_mode(mode)
+        if mode == "original":
+            self.mapping_v = {p: p for p in self.vowels}
+
+    def set_consonant_mode(self, mode):
+        """mode: "remix", "original" or "current". Only "original" changes the consonants."""
+        self.mode_c = _check_mode(mode)
+        if mode == "original":
+            self.mapping_c = {p: p for p in self.consonants}
+
+    # The text menu's V and C switches.
     def set_remix_vowels(self, on):
         """Off: every vowel maps to itself. On again: the vowels are remixed."""
-        self.remix_v = bool(on)
-        if self.remix_v:
+        self.set_vowel_mode("remix" if on else "original")
+        if on:
             self.remix_vowels()
-        else:
-            self.mapping_v = {p: p for p in self.vowels}
 
     def set_remix_consonants(self, on):
         """Off: every consonant maps to itself. On again: the consonants are remixed."""
-        self.remix_c = bool(on)
-        if self.remix_c:
+        self.set_consonant_mode("remix" if on else "original")
+        if on:
             self.remix_consonants()
-        else:
-            self.mapping_c = {p: p for p in self.consonants}
 
     # --- Using the mapping ---
 
@@ -129,3 +150,12 @@ class MappingSession:
             phonemes.append(phonemized_word.replace("|", ""))
             result.append(apply_mapping(phonemized_word, mapping))
         return " ".join(phonemes), " ".join(result)
+
+
+MODES = ("remix", "original", "current")
+
+
+def _check_mode(mode):
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, not {mode!r}")
+    return mode

@@ -114,3 +114,23 @@ def test_matches_saved(tmp_data):
     assert s.matches_saved() is True
     s.mapping_v = {v: v + "!" for v in VOWELS}
     assert s.matches_saved() is False
+
+
+def test_freeze_as_original_and_current(tmp_data):
+    s = new_session()
+    current_c = dict(s.mapping_c)
+    s.set_consonant_mode("current")
+    assert s.mapping_c == current_c and not s.remix_c
+    s.set_vowel_mode("original")
+    assert s.mapping_v == {v: v for v in VOWELS}
+    assert s.remix_all() is False
+    assert s.mapping_c == current_c
+    s.set_consonant_mode("remix")
+    assert s.mapping_c == current_c  # unfreezing alone changes nothing
+    assert s.remix_all() is True
+
+
+def test_bad_mode_is_refused(tmp_data):
+    import pytest
+    with pytest.raises(ValueError):
+        new_session().set_vowel_mode("frozen")

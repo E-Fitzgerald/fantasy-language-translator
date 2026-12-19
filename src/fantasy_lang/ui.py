@@ -13,6 +13,8 @@ from .inventory import english_inventory
 from .session import MappingSession
 from .speech import synthesize
 
+# The choices for each of the vowels and the consonants (see session.py)
+MODE_LABELS = {"remix": "Remix", "original": "Freeze as original", "current": "Freeze as current"}
 VOICE = "Amy"  # the text menu's test loop uses Amazon Polly's Amy voice too
 
 
@@ -71,8 +73,11 @@ def build_page():
         else:
             saved_label.set_text("Not saved")
             saved_label.classes(replace="text-grey-7")
-        vowel_switch.value = session.remix_v
-        consonant_switch.value = session.remix_c
+        vowel_mode.value = session.mode_v
+        consonant_mode.value = session.mode_c
+        remix_vowels_button.set_enabled(session.remix_v)
+        remix_consonants_button.set_enabled(session.remix_c)
+        remix_everything_button.set_enabled(session.remix_v or session.remix_c)
         rows = [{"kind": "Consonant", "sound": k, "new": v} for k, v in sorted(session.mapping_c.items())]
         rows += [{"kind": "Vowel", "sound": k, "new": v} for k, v in sorted(session.mapping_v.items())]
         mapping_table.rows = rows
@@ -115,7 +120,7 @@ def build_page():
 
     async def remix_everything():
         if not session.remix_all():
-            ui.notify("Both remix switches are off, so there is nothing to remix.")
+            ui.notify("Vowels and consonants are both frozen, so there is nothing to remix.")
             return
         await mapping_changed()
 
@@ -127,14 +132,14 @@ def build_page():
         session.remix_consonants()
         await mapping_changed()
 
-    async def vowel_switch_changed(event):
-        if event.value != session.remix_v:
-            session.set_remix_vowels(event.value)
+    async def vowel_mode_changed(event):
+        if event.value != session.mode_v:
+            session.set_vowel_mode(event.value)
             await mapping_changed()
 
-    async def consonant_switch_changed(event):
-        if event.value != session.remix_c:
-            session.set_remix_consonants(event.value)
+    async def consonant_mode_changed(event):
+        if event.value != session.mode_c:
+            session.set_consonant_mode(event.value)
             await mapping_changed()
 
     def quit_program():
@@ -191,14 +196,17 @@ def build_page():
             with ui.row():
                 ui.button("Keep", icon="bookmark", on_click=keep)
                 ui.button("Delete…", icon="delete", color="negative", on_click=ask_delete).props("outline")
-            ui.button("Remix everything", icon="shuffle", on_click=remix_everything) \
-                .tooltip("Remixes vowels and consonants, skipping any half whose switch is off")
-            with ui.row().classes("items-center"):
-                ui.button("Remix vowels", icon="shuffle", on_click=remix_vowels).props("outline")
-                vowel_switch = ui.switch("Remix vowels", value=True, on_change=vowel_switch_changed)
-            with ui.row().classes("items-center"):
-                ui.button("Remix consonants", icon="shuffle", on_click=remix_consonants).props("outline")
-                consonant_switch = ui.switch("Remix consonants", value=True, on_change=consonant_switch_changed)
+            remix_everything_button = ui.button("Remix everything", icon="shuffle", on_click=remix_everything) \
+                .tooltip("Remixes vowels and consonants, skipping any that are frozen")
+            with ui.grid(columns="auto auto").classes("items-center gap-x-4 gap-y-2"):
+                ui.label("Vowels").classes("font-bold")
+                ui.label("Consonants").classes("font-bold")
+                vowel_mode = ui.toggle(MODE_LABELS, value="remix", on_change=vowel_mode_changed)
+                consonant_mode = ui.toggle(MODE_LABELS, value="remix", on_change=consonant_mode_changed)
+                remix_vowels_button = ui.button("Remix vowels", icon="shuffle", on_click=remix_vowels) \
+                    .props("outline")
+                remix_consonants_button = ui.button("Remix consonants", icon="shuffle",
+                                                    on_click=remix_consonants).props("outline")
             with ui.expansion("Show full mapping").classes("w-full"):
                 mapping_table = ui.table(
                     columns=[

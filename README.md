@@ -69,12 +69,19 @@ Run these from the repository's top folder.
 | `r` repeat | the speaker button next to the result |
 | `s` jump | Mapping # box, then Go |
 | `v` / `n` | Remix vowels / Remix consonants |
-| `V` / `C` | the Remix vowels / Remix consonants switches |
+| `V` / `C` | Vowels / Consonants: Remix or Freeze as original (the window also has Freeze as current) |
 | `p` print | Show full mapping |
-| (no menu choice) | Remix everything: remixes vowels and consonants, skipping any half whose switch is off |
+| (no menu choice) | Remix everything: remixes vowels and consonants, skipping any that are frozen |
 | `q`, `QUIT` | Quit |
 
 The window is English only. The voice plays in the browser.
+
+Vowels and consonants each have three choices:
+- **Remix**: the remix buttons can shuffle them.
+- **Freeze as original**: every sound maps to itself (plain English sounds), and remixes skip them.
+- **Freeze as current**: they keep the sounds they have now, and remixes skip them.
+
+Freezing affects the remix buttons. Moving to a mapping number that was never saved still makes a fully random mapping (a known bug).
 
 ## Saved mappings
 
