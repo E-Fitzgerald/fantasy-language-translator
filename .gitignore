@@ -3,9 +3,6 @@
 private_vars.py
 **/private_vars.py
 
-# Polly's last audio clip
-data/audio/
-
 # Python caches
 __pycache__/
 *.py[cod]

@@ -9,8 +9,7 @@
 #       Linux:   sudo apt install espeak-ng
 #     The code finds it in the usual install folders. If it lives somewhere
 #     else, set PHONEMIZER_ESPEAK_LIBRARY to the library's full path.
-#   - FFmpeg (used by pydub to read mp3 files)
 #   - Your AWS keys: copy .env.example to .env and fill it in (gitignored),
 #     or use an AWS profile set up with `aws configure`
 
--e .[dev,ui]
+-e .[dev]

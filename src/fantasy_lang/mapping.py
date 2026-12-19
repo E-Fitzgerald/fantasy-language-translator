@@ -1,8 +1,6 @@
 """Stage B: remap phonemes into new phonemes."""
 import random
 
-from .phonemes import phonemize_word, split_words
-
 
 # shuffles a list of phonemes
 # returns: List
@@ -65,15 +63,3 @@ def remix_mapping(mapping, printout=False):
 # returns: String
 def apply_mapping(phonemized_word, mapping):
     return "".join(mapping.get(p, p) for p in phonemized_word.split("|"))
-
-
-# transcribes a sentence into the new language using a mapping
-# returns: String
-def transcribe(sentence, mapping):
-    print(sentence)
-    res = []
-    for word in split_words(sentence):
-        phonemized_word = phonemize_word(word, lang="en-us")
-        print(phonemized_word.replace("|", ""))
-        res.append(apply_mapping(phonemized_word, mapping))
-    return " ".join(res)

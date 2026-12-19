@@ -16,7 +16,6 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 CACHE_DIR = os.path.join(DATA_DIR, "cache")        # phonemes of the sample texts
 MAPPINGS_DIR = os.path.join(DATA_DIR, "mappings")  # saved mappings, one folder per language
-AUDIO_DIR = os.path.join(DATA_DIR, "audio")        # Polly's last audio clip (gitignored)
 
 # Values already set in your shell win over the .env file.
 load_dotenv(os.path.join(PROJECT_ROOT, ".env"))

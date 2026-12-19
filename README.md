@@ -8,9 +8,8 @@ Turns English text into a made-up spoken language: text is converted to phonemes
 pyproject.toml            project settings and dependencies
 .env.example              template for your AWS keys
 src/fantasy_lang/
-  cli.py                  the text menus and the mapping test loop
-  ui.py                   the same controls in a window (fantasy-lang-ui)
-  session.py              mapping test state shared by the menu and the window
+  ui.py                   the window (fantasy-lang)
+  session.py              mapping test state used by the window
   config.py               settings and folder locations
   phonemes.py             Stage A: text to phonemes (eSpeak NG)
   inventory.py            each language's consonants and vowels
@@ -21,7 +20,6 @@ src/fantasy_lang/
 data/
   mappings/<lang>/N.json  saved mappings, one file each
   cache/<lang>/           phonemes of the sample texts
-  audio/                  Polly's last clip (not committed)
 tests/                    run with: pytest
 notes/roadmap.md          plans
 ```
@@ -35,10 +33,10 @@ Run these from the repository's top folder.
    ```
    python3 -m venv .venv
    source .venv/bin/activate        # Windows: .venv\Scripts\activate
-   pip install -e ".[dev,ui]"
+   pip install -e ".[dev]"
    ```
 
-   eSpeak NG and FFmpeg must be installed separately (see the notes at the top of `requirements.txt`).
+   eSpeak NG must be installed separately (see the notes at the top of `requirements.txt`).
 
 2. Add your AWS keys. Copy the example file and fill in your own keys:
 
@@ -54,25 +52,25 @@ Run these from the repository's top folder.
    fantasy-lang
    ```
 
-   or `python -m fantasy_lang`.
+   or `python -m fantasy_lang`. (`fantasy-lang-ui` still works too.)
 
 ## The window
 
-`fantasy-lang-ui` opens the same controls as the text menu as a page in your browser (at http://127.0.0.1:8080). It needs the `ui` extra from step 1. To stop it, press **Quit** in the page (or Ctrl+C in the terminal), then close the tab. Use `--port 8081` if 8080 is taken.
+`fantasy-lang` opens the window as a page in your browser (at http://127.0.0.1:8080). To stop it, press **Quit** in the page (or Ctrl+C in the terminal), then close the tab. Use `--port 8081` if 8080 is taken.
 
-| Text menu | Window |
+| Control | What it does |
 |---|---|
-| type a sentence | Sentence box, then Translate (or Enter) |
-| `y` keep | Keep |
-| `c` next | Next (Prev goes back) |
-| `d` delete | Delete…, then confirm |
-| `r` repeat | the speaker button next to the result |
-| `s` jump | Mapping # box, then Go |
-| `v` / `n` | Remix vowels / Remix consonants |
-| `V` / `C` | Vowels / Consonants: Remix or Freeze as original (the window also has Freeze as current) |
-| `p` print | Show full mapping |
-| (no menu choice) | Remix everything: remixes vowels and consonants, skipping any that are frozen |
-| `q`, `QUIT` | Quit |
+| Sentence box, then Translate (or Enter) | speaks the sentence through the current mapping |
+| the speaker button next to the result | plays it again |
+| Keep | saves the current mapping |
+| Prev / Next | moves to the previous or next mapping number |
+| Mapping # box, then Go | jumps to a mapping number |
+| Delete…, then confirm | deletes the saved mapping |
+| Remix vowels / Remix consonants | shuffles that half |
+| Remix everything | remixes vowels and consonants, skipping any that are frozen |
+| Vowels / Consonants | Remix, Freeze as original or Freeze as current (below) |
+| Show full mapping | lists every sound and what it maps to |
+| Quit | stops the program |
 
 The window is English only. The voice plays in the browser.
 

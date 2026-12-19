@@ -1,6 +1,6 @@
-"""A window for the mapping test loop, with the same controls as the text menu.
+"""The window: try sentences through mapping after mapping, and keep the ones you like.
 
-Start it with:  fantasy-lang-ui   (or  python -m fantasy_lang.ui)
+Start it with:  fantasy-lang   (or  fantasy-lang-ui, or  python -m fantasy_lang)
 It opens as a page in your browser. Press Quit in the page to stop it
 (or Ctrl+C in the terminal).
 """
@@ -15,12 +15,12 @@ from .speech import synthesize
 
 # The choices for each of the vowels and the consonants (see session.py)
 MODE_LABELS = {"remix": "Remix", "original": "Freeze as original", "current": "Freeze as current"}
-VOICE = "Amy"  # the text menu's test loop uses Amazon Polly's Amy voice too
+VOICE = "Amy"  # Amazon Polly voice
 
 
 def build_page():
     consonants, vowels = english_inventory()
-    # The text menu always tests with the English sounds and saves to data/mappings/eng/.
+    # Tests with the English sounds and saves to data/mappings/eng/.
     session = MappingSession(consonants, vowels, lang="eng")
     session.go_to(0)
 
@@ -42,7 +42,7 @@ def build_page():
         player.play()
 
     async def translate():
-        """Runs the sentence through the current mapping and speaks it, like the text menu."""
+        """Runs the sentence through the current mapping and speaks it."""
         sentence = sentence_box.value.strip()
         if not sentence:
             phonemes_label.set_text("")
@@ -114,7 +114,7 @@ def build_page():
             ui.notify(f"Mapping {session.number} deleted.")
         else:
             ui.notify(f"Mapping {session.number} was never saved, so there is nothing to delete.")
-        # Like the text menu: the number now gets a fresh mapping.
+        # The number now gets a fresh mapping.
         session.go_to(session.number)
         await mapping_changed()
 
@@ -143,7 +143,7 @@ def build_page():
             await mapping_changed()
 
     def quit_program():
-        """Like 'q' in the text menu: stops the program."""
+        """Stops the program."""
         page.clear()
         with page:
             ui.label("Fantasy Language Generator has stopped. You can close this tab.").classes("text-lg")
