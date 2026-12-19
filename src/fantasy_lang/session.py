@@ -37,6 +37,13 @@ class MappingSession:
     def is_saved(self):
         return storage.mapping_exists(self.lang, self.number)
 
+    def matches_saved(self):
+        """returns: True if the current mapping is the same as its saved file"""
+        try:
+            return storage.load_mapping(self.lang, self.number) == (self.mapping_c, self.mapping_v)
+        except Exception:
+            return False
+
     # --- Moving between mappings ---
 
     def go_to(self, number):
@@ -83,6 +90,17 @@ class MappingSession:
 
     def remix_consonants(self):
         self.mapping_c = remix_mapping(self.mapping_c, printout=self.printout)
+
+    def remix_all(self):
+        """Remixes every half whose remix switch is on. A half that's switched off stays as it is.
+
+        returns: True if anything was remixed
+        """
+        if self.remix_v:
+            self.remix_vowels()
+        if self.remix_c:
+            self.remix_consonants()
+        return self.remix_v or self.remix_c
 
     def set_remix_vowels(self, on):
         """Off: every vowel maps to itself. On again: the vowels are remixed."""

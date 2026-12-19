@@ -13,7 +13,6 @@ from .inventory import english_inventory
 from .session import MappingSession
 from .speech import synthesize
 
-LANGUAGES = {"eng": "English", "pt": "Portuguese"}
 VOICE = "Amy"  # the text menu's test loop uses Amazon Polly's Amy voice too
 
 
@@ -63,9 +62,12 @@ def build_page():
         number_box.value = session.number
         if session.load_error is not None:
             ui.notify(f"Mapping {session.number} couldn't be read, so this is a new one.", type="warning")
-        if session.is_saved:
+        if session.is_saved and session.matches_saved():
             saved_label.set_text("Saved ✓")
             saved_label.classes(replace="text-positive")
+        elif session.is_saved:
+            saved_label.set_text("Changed since it was saved")
+            saved_label.classes(replace="text-warning")
         else:
             saved_label.set_text("Not saved")
             saved_label.classes(replace="text-grey-7")
@@ -111,6 +113,12 @@ def build_page():
         session.go_to(session.number)
         await mapping_changed()
 
+    async def remix_everything():
+        if not session.remix_all():
+            ui.notify("Both remix switches are off, so there is nothing to remix.")
+            return
+        await mapping_changed()
+
     async def remix_vowels():
         session.remix_vowels()
         await mapping_changed()
@@ -129,10 +137,6 @@ def build_page():
             session.set_remix_consonants(event.value)
             await mapping_changed()
 
-    def language_changed(event):
-        sentence_box.props(f'label="{LANGUAGES[event.value]} sentence"')
-        portuguese_note.visible = event.value == "pt"
-
     # --- Layout ---
 
     with ui.dialog() as delete_dialog, ui.card():
@@ -146,12 +150,7 @@ def build_page():
         delete_dialog.open()
 
     with ui.column().classes("w-full max-w-3xl mx-auto p-4 gap-4"):
-        with ui.row().classes("w-full items-center justify-between"):
-            ui.label("Fantasy Language Generator").classes("text-2xl font-bold")
-            ui.select(LANGUAGES, value="eng", label="Language", on_change=language_changed).classes("w-40")
-        portuguese_note = ui.label("Portuguese sentences still use the English sounds for now.") \
-            .classes("text-sm text-grey-7")
-        portuguese_note.visible = False
+        ui.label("Fantasy Language Generator").classes("text-2xl font-bold")
 
         with ui.card().classes("w-full"):
             with ui.row().classes("w-full items-center no-wrap"):
@@ -182,6 +181,8 @@ def build_page():
             with ui.row():
                 ui.button("Keep", icon="bookmark", on_click=keep)
                 ui.button("Delete…", icon="delete", color="negative", on_click=ask_delete).props("outline")
+            ui.button("Remix everything", icon="shuffle", on_click=remix_everything) \
+                .tooltip("Remixes vowels and consonants, skipping any half whose switch is off")
             with ui.row().classes("items-center"):
                 ui.button("Remix vowels", icon="shuffle", on_click=remix_vowels).props("outline")
                 vowel_switch = ui.switch("Remix vowels", value=True, on_change=vowel_switch_changed)

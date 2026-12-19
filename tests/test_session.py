@@ -91,3 +91,26 @@ def test_storage_paths_follow_the_session_language(tmp_data):
     s = MappingSession(CONSONANTS, VOWELS, lang="pt")
     s.go_to(2)
     assert s.path == storage.mapping_path("pt", 2)
+
+
+def test_remix_all_follows_the_switches(tmp_data, monkeypatch):
+    s = new_session()
+    s.set_remix_consonants(False)
+    calls = []
+    monkeypatch.setattr(s, "remix_vowels", lambda: calls.append("v"))
+    assert s.remix_all() is True
+    assert calls == ["v"]  # consonants are switched off, so only vowels remix
+    assert s.mapping_c == {c: c for c in CONSONANTS}
+    s.set_remix_vowels(False)
+    calls.clear()
+    assert s.remix_all() is False and calls == []
+    assert s.mapping == {p: p for p in CONSONANTS | VOWELS}
+
+
+def test_matches_saved(tmp_data):
+    s = new_session()
+    assert s.matches_saved() is False
+    s.keep()
+    assert s.matches_saved() is True
+    s.mapping_v = {v: v + "!" for v in VOWELS}
+    assert s.matches_saved() is False

@@ -62,7 +62,6 @@ Run these from the repository's top folder.
 
 | Text menu | Window |
 |---|---|
-| pick `eng` / `pt`, `CHANGE` | Language dropdown |
 | type a sentence | Sentence box, then Translate (or Enter) |
 | `y` keep | Keep |
 | `c` next | Next (Prev goes back) |
@@ -72,9 +71,10 @@ Run these from the repository's top folder.
 | `v` / `n` | Remix vowels / Remix consonants |
 | `V` / `C` | the Remix vowels / Remix consonants switches |
 | `p` print | Show full mapping |
+| (no menu choice) | Remix everything: remixes vowels and consonants, skipping any half whose switch is off |
 | `q`, `QUIT` | close the tab |
 
-The voice plays in the browser. Like the text menu, Portuguese still uses the English sounds for now.
+The window is English only. The voice plays in the browser.
 
 ## Saved mappings
 
