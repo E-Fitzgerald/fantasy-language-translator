@@ -1,4 +1,6 @@
-# Install everything with:  pip install -r requirements.txt
+# Dependencies now live in pyproject.toml. This file installs the project
+# (and everything it needs) in editable mode, so code changes apply right away:
+#     pip install -r requirements.txt
 #
 # Not installable with pip (install separately):
 #   - eSpeak NG (used by phonemizer)
@@ -8,17 +10,7 @@
 #     The code finds it in the usual install folders. If it lives somewhere
 #     else, set PHONEMIZER_ESPEAK_LIBRARY to the library's full path.
 #   - FFmpeg (used by pydub to read mp3 files)
-#   - main/private_vars.py with your AWS keys: copy main/private_vars.example.py (gitignored)
+#   - src/fantasy_lang/private_vars.py with your AWS keys:
+#     copy src/fantasy_lang/private_vars.example.py (gitignored)
 
-# Text to phonemes
-phonemizer>=3.2,<4
-progressbar2>=4.0,<5
-
-# Text to speech (Amazon Polly)
-boto3>=1.26,<2
-
-# Audio playback
-playsound==1.2.2  # 1.3.0 breaks on Windows, so stay on 1.2.2
-pyobjc-framework-Cocoa>=10; sys_platform == "darwin"  # playsound needs AppKit on macOS
-pydub>=0.25.1,<1
-audioop-lts>=0.2; python_version >= "3.13"  # pydub needs this on Python 3.13+
+-e .
