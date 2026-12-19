@@ -4,7 +4,7 @@
 #   - eSpeak NG (used by phonemizer): https://github.com/espeak-ng/espeak-ng/releases
 #     The code expects it at C:/Program Files/eSpeak NG/libespeak-ng.dll
 #   - FFmpeg (used by pydub to read mp3 files)
-#   - main/private_vars.py with your AWS keys (not in the repo)
+#   - main/private_vars.py with your AWS keys: copy main/private_vars.example.py (gitignored)
 
 # Text to phonemes
 phonemizer>=3.2,<4

@@ -1,0 +1,19 @@
+# Secrets: AWS keys live here. Never commit it.
+private_vars.py
+**/private_vars.py
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# OS files
+.DS_Store
+Thumbs.db
