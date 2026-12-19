@@ -58,7 +58,7 @@ Run these from the repository's top folder.
 
 ## The window
 
-`fantasy-lang-ui` opens the same controls as the text menu as a page in your browser (at http://127.0.0.1:8080). It needs the `ui` extra from step 1. To stop it, close the tab and press Ctrl+C in the terminal. Use `--port 8081` if 8080 is taken.
+`fantasy-lang-ui` opens the same controls as the text menu as a page in your browser (at http://127.0.0.1:8080). It needs the `ui` extra from step 1. To stop it, press **Quit** in the page (or Ctrl+C in the terminal), then close the tab. Use `--port 8081` if 8080 is taken.
 
 | Text menu | Window |
 |---|---|
@@ -72,7 +72,7 @@ Run these from the repository's top folder.
 | `V` / `C` | the Remix vowels / Remix consonants switches |
 | `p` print | Show full mapping |
 | (no menu choice) | Remix everything: remixes vowels and consonants, skipping any half whose switch is off |
-| `q`, `QUIT` | close the tab |
+| `q`, `QUIT` | Quit |
 
 The window is English only. The voice plays in the browser.
 

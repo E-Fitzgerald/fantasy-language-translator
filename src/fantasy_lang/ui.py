@@ -1,13 +1,13 @@
 """A window for the mapping test loop, with the same controls as the text menu.
 
 Start it with:  fantasy-lang-ui   (or  python -m fantasy_lang.ui)
-It opens as a page in your browser. Close the tab and press Ctrl+C in the
-terminal to stop it.
+It opens as a page in your browser. Press Quit in the page to stop it
+(or Ctrl+C in the terminal).
 """
 import argparse
 import base64
 
-from nicegui import run, ui
+from nicegui import app, run, ui
 
 from .inventory import english_inventory
 from .session import MappingSession
@@ -137,6 +137,14 @@ def build_page():
             session.set_remix_consonants(event.value)
             await mapping_changed()
 
+    def quit_program():
+        """Like 'q' in the text menu: stops the program."""
+        page.clear()
+        with page:
+            ui.label("Fantasy Language Generator has stopped. You can close this tab.").classes("text-lg")
+            # Give the page a moment to show the message, then stop the server.
+            ui.timer(0.5, app.shutdown, once=True)
+
     # --- Layout ---
 
     with ui.dialog() as delete_dialog, ui.card():
@@ -149,8 +157,10 @@ def build_page():
         delete_label.set_text(f"Delete mapping {session.number}?")
         delete_dialog.open()
 
-    with ui.column().classes("w-full max-w-3xl mx-auto p-4 gap-4"):
-        ui.label("Fantasy Language Generator").classes("text-2xl font-bold")
+    with ui.column().classes("w-full max-w-3xl mx-auto p-4 gap-4") as page:
+        with ui.row().classes("w-full items-center justify-between"):
+            ui.label("Fantasy Language Generator").classes("text-2xl font-bold")
+            ui.button("Quit", icon="power_settings_new", on_click=quit_program).props("flat color=grey-8")
 
         with ui.card().classes("w-full"):
             with ui.row().classes("w-full items-center no-wrap"):
