@@ -7,8 +7,7 @@ import random
 import os
 import sys
 
-# Resolve the cache folder from this file, so it works from any working directory.
-CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cacher", "data")
+from .paths import DATA_DIR as CACHE_DIR
 
 # Finds the eSpeak NG library for this OS.
 # Set PHONEMIZER_ESPEAK_LIBRARY to a full path to override the search.
