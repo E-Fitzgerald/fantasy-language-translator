@@ -8,7 +8,9 @@ Turns English text into a made-up spoken language: text is converted to phonemes
 pyproject.toml            project settings and dependencies
 .env.example              template for your AWS keys
 src/fantasy_lang/
-  cli.py                  the menus and the mapping test loop
+  cli.py                  the text menus and the mapping test loop
+  ui.py                   the same controls in a window (fantasy-lang-ui)
+  session.py              mapping test state shared by the menu and the window
   config.py               settings and folder locations
   phonemes.py             Stage A: text to phonemes (eSpeak NG)
   inventory.py            each language's consonants and vowels
@@ -33,7 +35,7 @@ Run these from the repository's top folder.
    ```
    python3 -m venv .venv
    source .venv/bin/activate        # Windows: .venv\Scripts\activate
-   pip install -e ".[dev]"
+   pip install -e ".[dev,ui]"
    ```
 
    eSpeak NG and FFmpeg must be installed separately (see the notes at the top of `requirements.txt`).
@@ -53,6 +55,33 @@ Run these from the repository's top folder.
    ```
 
    or `python -m fantasy_lang`.
+
+## The window
+
+`fantasy-lang-ui` opens the same controls as the text menu as a page in your browser (at http://127.0.0.1:8080). It needs the `ui` extra from step 1. To stop it, press **Quit** in the page (or Ctrl+C in the terminal), then close the tab. Use `--port 8081` if 8080 is taken.
+
+| Text menu | Window |
+|---|---|
+| type a sentence | Sentence box, then Translate (or Enter) |
+| `y` keep | Keep |
+| `c` next | Next (Prev goes back) |
+| `d` delete | Delete…, then confirm |
+| `r` repeat | the speaker button next to the result |
+| `s` jump | Mapping # box, then Go |
+| `v` / `n` | Remix vowels / Remix consonants |
+| `V` / `C` | Vowels / Consonants: Remix or Freeze as original (the window also has Freeze as current) |
+| `p` print | Show full mapping |
+| (no menu choice) | Remix everything: remixes vowels and consonants, skipping any that are frozen |
+| `q`, `QUIT` | Quit |
+
+The window is English only. The voice plays in the browser.
+
+Vowels and consonants each have three choices:
+- **Remix**: the remix buttons can shuffle them.
+- **Freeze as original**: every sound maps to itself (plain English sounds), and remixes skip them.
+- **Freeze as current**: they keep the sounds they have now, and remixes skip them.
+
+Freezing affects the remix buttons. Moving to a mapping number that was never saved still makes a fully random mapping (a known bug).
 
 ## Saved mappings
 

@@ -4,8 +4,9 @@ import time
 
 from . import storage
 from .inventory import english_inventory
-from .mapping import combine, generate_unique_consonant_vowel_mappings, remix_mapping, transcribe
+from .mapping import combine, transcribe
 from .phonemes import generate_phonemes
+from .session import MappingSession
 from .speech import speak
 
 LANGUAGES = {"eng": "English", "pt": "Portuguese"}
@@ -73,103 +74,87 @@ def test_phonemes(sentence, lang="eng", printout=False):
         print(eng_vowel_phonemes)
     print("\n\n")
 
-    c = 0
+    session = MappingSession(eng_consonants, eng_vowel_phonemes, lang=lang, printout=True)
+    load_next = True  # load or make the mapping at session.number before speaking
     choice = ""
-    remix_c = True
-    remix_v = True
 
     while True:
-        if choice not in ("r", "y", "n", "v", "C", "V"):
-            print("Mapping #" + str(c))
+        if load_next:
+            print("Mapping #" + str(session.number))
             print("=====================================")
-
-            if storage.mapping_exists(lang, c):
-                print("Loading from file: " + storage.mapping_path(lang, c))
-                try:
-                    mapping_c, mapping_v = storage.load_mapping(lang, c)
-                    mapping = combine(mapping_c, mapping_v)
-                except Exception:
-                    print("Error loading file: " + storage.mapping_path(lang, c))
-                    c += 1
-                    print("Mapping #" + str(c))
-                    print("=====================================")
-                    mapping, mapping_v, mapping_c = generate_unique_consonant_vowel_mappings(eng_consonants, eng_vowel_phonemes, c, printout=True, remix_v=remix_v, remix_c=remix_c)
-            else:
-                mapping, mapping_v, mapping_c = generate_unique_consonant_vowel_mappings(eng_consonants, eng_vowel_phonemes, c, printout=True, remix_v=remix_v, remix_c=remix_c)
+            if session.is_saved:
+                print("Loading from file: " + session.path)
+            session.go_to(session.number)
+            if session.load_error is not None:
+                print("Error loading file: " + session.path + " (made a new mapping instead)")
+            load_next = False
 
         if choice != 'y':
-            transcribed = transcribe(sentence, mapping)
+            transcribed = transcribe(sentence, session.mapping)
             print(transcribed)
             speak(transcribed, speaker)
             print("\n")
 
-        print_menu(remix_c, remix_v)
+        print_menu(session.remix_c, session.remix_v)
         choice = input("Enter your choice now: ")
         time.sleep(.5)
         if choice == "y":
-            storage.save_mapping(lang, c, mapping_c, mapping_v)
-            print(f"Mapping {c} saved successfully.")
-            print(combine(*storage.load_mapping(lang, c)))
+            session.keep()
+            print(f"Mapping {session.number} saved successfully.")
+            print(combine(*storage.load_mapping(lang, session.number)))
             time.sleep(.5)
 
         elif choice == "q":
             sys.exit()
 
         elif choice == "c":
-            c += 1
+            session.number += 1
+            load_next = True
 
         elif choice == "d":
             confirm = input("Are you sure you want to delete this mapping? 'y' to confirm, 'n' to cancel: ")
             if confirm == "y":
-                if storage.delete_mapping(lang, c):
-                    print(f"Mapping {c} deleted successfully.")
+                if session.delete():
+                    print(f"Mapping {session.number} deleted successfully.")
                 else:
-                    print(f"Mapping {c} was never saved, so there is nothing to delete.")
+                    print(f"Mapping {session.number} was never saved, so there is nothing to delete.")
+            load_next = True
 
         elif choice == "s":
-            c = int(input("Enter the mapping number to jump to: "))
+            session.number = int(input("Enter the mapping number to jump to: "))
+            load_next = True
 
         elif choice == "v":
             print("Remapping vowel phonemes...")
-            mapping_v = remix_mapping(mapping_v, printout=True)
-            mapping = combine(mapping_c, mapping_v)
+            session.remix_vowels()
 
         elif choice == "n":
             print("Remapping consonant phonemes...")
-            mapping_c = remix_mapping(mapping_c, printout=True)
-            mapping = combine(mapping_c, mapping_v)
+            session.remix_consonants()
 
         elif choice == "C":
-            if remix_c:
-                remix_c = False
-                mapping_c = {p: p for p in eng_consonants}
-                print("Consonant phonemes will not be remixed anymore.")
-            else:
-                remix_c = True
-                mapping_c = remix_mapping(mapping_c, printout=True)
+            session.set_remix_consonants(not session.remix_c)
+            if session.remix_c:
                 print("Consonant phonemes will be remixed again.")
-            mapping = combine(mapping_c, mapping_v)
-            print(mapping_c)
+            else:
+                print("Consonant phonemes will not be remixed anymore.")
+            print(session.mapping_c)
 
         elif choice == "V":
-            if remix_v:
-                remix_v = False
-                mapping_v = {p: p for p in eng_vowel_phonemes}
-                print("Vowel phonemes will not be remixed anymore.")
-            else:
-                remix_v = True
-                mapping_v = remix_mapping(mapping_v, printout=True)
+            session.set_remix_vowels(not session.remix_v)
+            if session.remix_v:
                 print("Vowel phonemes will be remixed again.")
-            mapping = combine(mapping_c, mapping_v)
-            print(mapping_v)
+            else:
+                print("Vowel phonemes will not be remixed anymore.")
+            print(session.mapping_v)
 
         elif choice == "p":
             print("Printing current mapping:")
-            print(mapping)
+            print(session.mapping)
             print("Consonant mapping:")
-            print(mapping_c)
+            print(session.mapping_c)
             print("Vowel mapping:")
-            print(mapping_v)
+            print(session.mapping_v)
 
         elif choice != "r":
             sentence = choice
