@@ -1,8 +1,12 @@
 # Install everything with:  pip install -r requirements.txt
 #
 # Not installable with pip (install separately):
-#   - eSpeak NG (used by phonemizer): https://github.com/espeak-ng/espeak-ng/releases
-#     The code expects it at C:/Program Files/eSpeak NG/libespeak-ng.dll
+#   - eSpeak NG (used by phonemizer)
+#       macOS:   brew install espeak-ng
+#       Windows: installer from https://github.com/espeak-ng/espeak-ng/releases
+#       Linux:   sudo apt install espeak-ng
+#     The code finds it in the usual install folders. If it lives somewhere
+#     else, set PHONEMIZER_ESPEAK_LIBRARY to the library's full path.
 #   - FFmpeg (used by pydub to read mp3 files)
 #   - main/private_vars.py with your AWS keys: copy main/private_vars.example.py (gitignored)
 

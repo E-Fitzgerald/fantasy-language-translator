@@ -5,11 +5,34 @@ from progressbar import ProgressBar
 import pickle
 import random
 import os
+import sys
 
 # Resolve the cache folder from this file, so it works from any working directory.
 CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cacher", "data")
 
-EspeakWrapper.set_library('C:/Program Files/eSpeak NG/libespeak-ng.dll')
+# Finds the eSpeak NG library for this OS.
+# Set PHONEMIZER_ESPEAK_LIBRARY to a full path to override the search.
+# returns: String path, or None to let phonemizer search on its own
+def find_espeak_library():
+    if os.environ.get("PHONEMIZER_ESPEAK_LIBRARY"):
+        return os.environ["PHONEMIZER_ESPEAK_LIBRARY"]
+    if sys.platform == "win32":
+        candidates = ["C:/Program Files/eSpeak NG/libespeak-ng.dll",
+                      "C:/Program Files (x86)/eSpeak NG/libespeak-ng.dll"]
+    elif sys.platform == "darwin":
+        # Homebrew on Apple Silicon, then Homebrew on Intel
+        candidates = ["/opt/homebrew/lib/libespeak-ng.dylib",
+                      "/usr/local/lib/libespeak-ng.dylib"]
+    else:
+        candidates = []
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return None
+
+_espeak_library = find_espeak_library()
+if _espeak_library:
+    EspeakWrapper.set_library(_espeak_library)
 
 # generates a list of words broken down into their phonemes
 # returns: List
