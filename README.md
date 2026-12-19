@@ -8,7 +8,7 @@ Turns English text into a made-up spoken language: text is converted to phonemes
 pyproject.toml            project settings and dependencies
 .env.example              template for your AWS keys
 src/fantasy_lang/
-  cli.py                  the text menus and the mapping test loop
+  cli.py                  the old text menu (deprecated)
   ui.py                   the same controls in a window (fantasy-lang-ui)
   session.py              mapping test state shared by the menu and the window
   config.py               settings and folder locations
@@ -51,14 +51,12 @@ Run these from the repository's top folder.
 3. Run it from any folder:
 
    ```
-   fantasy-lang
+   fantasy-lang-ui
    ```
-
-   or `python -m fantasy_lang`.
 
 ## The window
 
-`fantasy-lang-ui` opens the same controls as the text menu as a page in your browser (at http://127.0.0.1:8080). It needs the `ui` extra from step 1. To stop it, press **Quit** in the page (or Ctrl+C in the terminal), then close the tab. Use `--port 8081` if 8080 is taken.
+`fantasy-lang-ui` opens the controls as a page in your browser (at http://127.0.0.1:8080). It needs the `ui` extra from step 1. To stop it, press **Quit** in the page (or Ctrl+C in the terminal), then close the tab. Use `--port 8081` if 8080 is taken.
 
 | Text menu | Window |
 |---|---|
@@ -75,6 +73,10 @@ Run these from the repository's top folder.
 | `q`, `QUIT` | Quit |
 
 The window is English only. The voice plays in the browser.
+
+## The text menu (deprecated)
+
+The old text menu (`fantasy-lang` or `python -m fantasy_lang`) still works, but it is deprecated: it prints a notice when it starts, gets no new features, and will be removed in a later version. Use the window instead. The table above shows which button replaces each menu key.
 
 Vowels and consonants each have three choices:
 - **Remix**: the remix buttons can shuffle them.

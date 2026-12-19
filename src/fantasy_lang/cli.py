@@ -1,4 +1,8 @@
-"""The text menus: pick a language, type sentences, and try out mappings."""
+"""The text menus: pick a language, type sentences, and try out mappings.
+
+Deprecated: use the window instead (``fantasy-lang-ui``). The text menu still
+works for now but gets no new features and will be removed later.
+"""
 import sys
 import time
 
@@ -174,7 +178,14 @@ def print_menu(remix_c, remix_v):
     print("'V' to stop/start remixing vowel phonemes. Currently: " + str(remix_v))
 
 
+DEPRECATION_MESSAGE = (
+    "The text menu (fantasy-lang) is deprecated and will be removed in a future "
+    "version. Use the window instead: fantasy-lang-ui"
+)
+
+
 def main():
+    print("Note: " + DEPRECATION_MESSAGE + "\n", file=sys.stderr)
     run_menu("eng")
 
 
