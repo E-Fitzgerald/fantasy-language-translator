@@ -1,6 +1,10 @@
-# Secrets: AWS keys live here. Never commit it.
+# Secrets: AWS keys live here. Never commit them.
+.env
 private_vars.py
 **/private_vars.py
+
+# Polly's last audio clip
+data/audio/
 
 # Python caches
 __pycache__/
