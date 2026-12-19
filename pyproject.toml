@@ -24,9 +24,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+ui = ["nicegui>=4.2,<5"]  # the window (fantasy-lang-ui)
 
 [project.scripts]
 fantasy-lang = "fantasy_lang.cli:main"
+fantasy-lang-ui = "fantasy_lang.ui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
